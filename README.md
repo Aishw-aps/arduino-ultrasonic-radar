@@ -20,29 +20,40 @@ Keep the Arduino, sensor, and servo grounds connected together. The SG90 can dra
 
 ## Load the firmware
 
-1. Install the Arduino IDE and its bundled `Servo` library.
-2. Connect the UNO over USB and open `firmware/ultrasonic_radar.ino`.
-3. Select **Arduino Uno** and the matching serial port, then upload.
-4. Open the IDE Serial Monitor at **9600 baud** to verify startup (`RADAR,1` and `STATUS,READY`). Close the Serial Monitor before using the dashboard because only one program can own the serial port at a time.
+1. Install the Arduino IDE from [arduino.cc/en/software](https://www.arduino.cc/en/software). The IDE's bundled `Servo` library is used; no extra library installation is normally needed.
+2. Connect the UNO to the computer with a USB data cable.
+3. In Arduino IDE, choose **File → Open**, browse to the extracted project folder, and open `firmware\ultrasonic_radar.ino`.
+4. Choose **Tools → Board → Arduino AVR Boards → Arduino Uno** (install the AVR board package if prompted). Under **Tools → Port**, select the port that appeared when you connected the UNO. On Windows this is usually a `COM` port such as `COM5`; check **Device Manager → Ports (COM & LPT)** if unsure.
+5. Click **Upload**. When the IDE reports “Done uploading,” the firmware is on the board.
+6. To check startup, open **Tools → Serial Monitor** and set it to **9600 baud**. You should see `RADAR,1` and `STATUS,READY`. Close the Serial Monitor before connecting from the dashboard; only one app can use the serial port at a time.
 
 The firmware starts at 165°, sweeps down toward 15°, then reverses and repeats in 1° steps. On the dashboard, 165° is drawn at the right endpoint and 15° at the left endpoint, so the first sweep travels right-to-left. The servo's physical left/right direction depends on how its horn and sensor are mounted. Each position takes up to three ultrasonic echoes, spaced at least 60 ms apart to reduce echo interference. It returns the median when all three echoes are valid, averages two valid echoes, and discards a lone echo as unreliable. A no-echo or out-of-range reading is sent as `-1`. The timeout is 25 ms (about 4 m at room temperature); actual reliable HC-SR04 range depends on the target and environment.
 
-## Run the dashboard
+## Windows: start from download
 
-Web Serial requires a supported Chromium browser (Chrome or Edge) and a secure context. `localhost` counts as secure.
+1. Open the public [project repository](https://github.com/Aishw-aps/arduino-ultrasonic-radar) in your browser. Select **Code → Download ZIP**.
+2. In Windows File Explorer, open **Downloads**, right-click the downloaded ZIP, and choose **Extract All**. Keep the extracted project folder somewhere easy to find, such as Downloads.
+3. To upload the Arduino sketch, follow the firmware steps above. The sketch is inside the extracted folder at `firmware\ultrasonic_radar.ino`.
+4. In File Explorer, open the extracted project folder, then open its `dashboard` folder. Click the address bar, type `powershell`, and press **Enter**. This opens PowerShell in the right folder.
+5. In that PowerShell window, run:
 
-1. Serve the `dashboard` folder from this project, for example:
-
-   ```sh
-   cd dashboard
-   python3 -m http.server 8000
+   ```powershell
+   py -m http.server 8000
    ```
 
-2. Open `http://localhost:8000` in Chrome or Edge.
-3. **Without hardware:** the simulation starts automatically. It provides three synthetic targets to exercise the radar and history; these are not physical measurements.
-4. **With hardware:** click **Connect device**, choose the UNO's serial port, and allow access. Close the Arduino IDE Serial Monitor first. A successful connection replaces simulation with incoming sensor readings.
-5. Adjust the detection-range slider (2–400 cm). The setting filters displayed detections and is sent to the Arduino while connected. The HC-SR04's nominal maximum range is approximately 400 cm.
-6. Use **Clear** to remove retained tracks and the visible history.
+   If `py` is not recognized, try `python -m http.server 8000`. Leave this PowerShell window open while using the dashboard.
+6. In Chrome or Edge on the same computer, go to **http://localhost:8000**. The simulation starts automatically. For hardware readings, close Serial Monitor, click **Connect device**, and select the UNO's COM port. If port 8000 is busy, start the server with `py -m http.server 8001` and open **http://localhost:8001** instead.
+
+## Run the dashboard on other computers
+
+The dashboard requires a web server. Open PowerShell/Terminal in the project's `dashboard` folder and run `python -m http.server 8000` (on macOS/Linux, `python3 -m http.server 8000` also works). Open **http://localhost:8000** in Chrome or Edge on that computer.
+
+Web Serial requires a supported Chromium browser (Chrome or Edge) and a secure context; `localhost` counts as secure. Android can run the dashboard simulation through Termux, but Android Chrome generally cannot connect to the UNO using this dashboard's Web Serial interface.
+
+- **Simulation:** starts automatically and shows three synthetic targets; they are not physical measurements.
+- **Hardware:** click **Connect device**, choose the UNO's serial port, and allow access. Close Arduino IDE Serial Monitor first. A successful connection replaces the simulation with sensor readings.
+- Adjust the detection range (2–400 cm). This setting filters detections and is sent to the Arduino when connected. The HC-SR04's nominal maximum is approximately 400 cm; practical range varies by target and surroundings.
+- Use **Clear** to remove retained tracks and the visible history.
 
 ## Serial protocol
 
