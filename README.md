@@ -35,14 +35,27 @@ The firmware starts at 165°, sweeps down toward 15°, then reverses and repeats
 2. In Windows File Explorer, open **Downloads**, right-click the downloaded ZIP, and choose **Extract All**. Keep the extracted project folder somewhere easy to find, such as Downloads.
 3. To upload the Arduino sketch, follow the firmware steps above. The sketch is inside the extracted folder at `firmware\ultrasonic_radar.ino`.
 4. In File Explorer, open the extracted project folder, then open its `dashboard` folder. Click the address bar, type `powershell`, and press **Enter**. This opens PowerShell in the right folder.
-5. In that PowerShell window, run:
+5. Check whether Python is installed:
+
+   ```powershell
+   py --version
+   ```
+
+   If `py` is not recognized, install Python from PowerShell using Windows Package Manager:
+
+   ```powershell
+   winget install -e --id Python.Python.3.13
+   ```
+
+   When installation finishes, close and reopen PowerShell, then check `py --version` again. If `winget` is unavailable or cannot find the package, install Python from [python.org/downloads](https://www.python.org/downloads/) and enable **Add python.exe to PATH** during setup.
+6. Start the dashboard server:
 
    ```powershell
    py -m http.server 8000
    ```
 
-   If `py` is not recognized, try `python -m http.server 8000`. Leave this PowerShell window open while using the dashboard.
-6. In Chrome or Edge on the same computer, go to **http://localhost:8000**. The simulation starts automatically. For hardware readings, close Serial Monitor, click **Connect device**, and select the UNO's COM port. If port 8000 is busy, start the server with `py -m http.server 8001` and open **http://localhost:8001** instead.
+   If `py` is still not recognized but Python is installed, try `python -m http.server 8000`. Leave this PowerShell window open while using the dashboard.
+7. In Chrome or Edge on the same computer, go to **http://localhost:8000**. The simulation starts automatically. For hardware readings, close Serial Monitor, click **Connect device**, and select the UNO's COM port. If port 8000 is busy, stop the other server or start this one with `py -m http.server 8001` and open **http://localhost:8001** instead.
 
 ## Run the dashboard on other computers
 
