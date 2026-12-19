@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07100d">
+    <meta name="description" content="Live ultrasonic radar monitoring dashboard for Arduino UNO and HC-SR04.">
+    <link rel="icon" href="data:,">
+    <title>Sentinel / Ultrasonic Radar</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Sentinel radar home">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>SENTINEL<span class="brand-sub">FIELD SYSTEMS</span></span>
+        </a>
+        <div class="topbar-center"><span class="live-dot"></span> ULTRASONIC SURVEILLANCE <span class="topbar-divider">/</span> <span id="mode-label">SIMULATION</span></div>
+        <div class="topbar-right"><span class="clock" id="clock">--:--:--</span><span class="utc-label">LOCAL</span><span class="top-version">SYS 01.04</span></div>
+      </header>
+
+      <main>
+        <section class="page-heading">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> MONITORING CONSOLE <span class="eyebrow-index">01 / 03</span></div>
+            <h1>Ultrasonic <span>Radar</span></h1>
+            <p class="page-subtitle">Live sweep intelligence <span class="subtitle-separator">·</span> Arduino UNO / HC-SR04</p>
+          </div>
+          <div class="connection-block">
+            <div class="connection-status"><span class="status-indicator" id="status-indicator"></span><span id="connection-text">SIMULATION ACTIVE</span></div>
+            <div class="connection-detail" id="connection-detail">Synthetic target field · 9600 baud interface</div>
+          </div>
+        </section>
+
+        <section class="toolbar" aria-label="Radar controls">
+          <div class="toolbar-main">
+            <button class="button button-primary" id="connect-button" type="button"><span class="button-icon">↗</span> Connect device</button>
+            <button class="button button-secondary" id="simulation-button" type="button"><span class="button-icon">▶</span> Stop simulation</button>
+            <span class="toolbar-separator"></span>
+            <label class="range-control" for="range-slider"><span class="control-label">DETECTION RANGE</span><span class="range-readout"><strong id="range-value">250</strong><span>CM</span></span></label>
+            <input id="range-slider" class="range-slider" type="range" min="2" max="400" value="250" aria-label="Detection range in centimeters">
+            <span class="range-endpoints"><span>2 CM</span><span>400 CM</span></span>
+          </div>
+          <div class="toolbar-end"><span class="serial-badge"><span class="serial-dot"></span> USB SERIAL <b>9600</b></span><button class="icon-button" id="clear-button" type="button" aria-label="Clear detected objects and history" title="Clear detections">⌫</button></div>
+        </section>
+
+        <section class="dashboard-grid">
+          <article class="panel radar-panel">
+            <div class="panel-heading">
+              <div><span class="panel-kicker">01 — SCAN FIELD</span><h2>Live radar</h2></div>
+              <div class="sweep-readout"><span class="sweep-label">AZIMUTH</span><strong id="angle-readout">--<small>°</small></strong></div>
+            </div>
+            <div class="radar-stage">
+              <canvas id="radar-canvas" aria-label="Live radar sweep with persistent object markers"></canvas>
+              <div class="radar-overlay radar-overlay-left"><span class="overlay-title">RANGE GATE</span><strong id="radar-range">250<span>cm</span></strong></div>
+              <div class="radar-overlay radar-overlay-right"><span class="overlay-title">TRACKS</span><strong id="radar-track-count">00</strong></div>
+              <div class="radar-direction radar-direction-left">PORT <span>←</span></div>
+              <div class="radar-direction radar-direction-right"><span>→</span> STARBOARD</div>
+            </div>
+            <div class="radar-footer"><span><i class="legend-swatch sweep-swatch"></i> SCAN VECTOR</span><span><i class="legend-swatch target-swatch"></i> DETECTED TARGET</span><span class="radar-coordinates" id="radar-coordinates">BEARING 000° / RANGE 000 CM</span></div>
+          </article>
+
+          <aside class="telemetry-column">
+            <article class="panel telemetry-panel">
+              <div class="panel-heading compact-heading"><div><span class="panel-kicker">02 — INSTRUMENTS</span><h2>Telemetry</h2></div><span class="instrument-icon">⌁</span></div>
+              <div class="telemetry-list">
+                <div class="telemetry-row"><span class="telemetry-name"><i class="telemetry-glyph">◉</i> LIVE DISTANCE</span><strong id="distance-readout">---<small>cm</small></strong></div>
+                <div class="telemetry-row"><span class="telemetry-name"><i class="telemetry-glyph">⌖</i> SCAN ANGLE</span><strong id="telemetry-angle">---<small>°</small></strong></div>
+                <div class="telemetry-row"><span class="telemetry-name"><i class="telemetry-glyph">⊙</i> NEAREST TRACK</span><strong id="nearest-readout">---<small>cm</small></strong></div>
+                <div class="telemetry-row"><span class="telemetry-name"><i class="telemetry-glyph">⟳</i> SWEEP RATE</span><strong id="sweep-rate">---<small>pts/m</small></strong></div>
+              </div>
+              <div class="telemetry-foot"><span class="pulse-icon"></span> <span id="feed-status">AWAITING DATA</span><span id="last-update">WAITING FOR DATA</span></div>
+            </article>
+            <article class="panel signal-panel">
+              <div class="signal-heading"><span class="panel-kicker">ECHO RETURN RATE</span><strong id="signal-quality">--<small>%</small></strong></div>
+              <div class="signal-bars" id="signal-bars" aria-label="Signal quality indicator"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="signal-foot"><span>VALID / RECENT SAMPLES</span><span id="sample-count">0 SAMPLES</span></div>
+            </article>
+          </aside>
+
+          <article class="panel chart-panel">
+            <div class="panel-heading chart-heading">
+              <div><span class="panel-kicker">03 — RANGE PROFILE</span><h2>Distance by bearing</h2></div>
+              <span class="chart-unit">CM <i>·</i> 15–165° PROFILE</span>
+            </div>
+            <div class="chart-wrap"><canvas id="chart-canvas" aria-label="Chart of measured distance by bearing"></canvas></div>
+            <div class="chart-legend"><span><i class="legend-swatch chart-swatch"></i> ECHO DISTANCE</span><span><i class="legend-swatch gate-swatch"></i> DETECTION GATE</span><span class="chart-current" id="chart-current">AWAITING SWEEP DATA</span></div>
+          </article>
+
+          <article class="panel history-panel">
+            <div class="panel-heading history-heading"><div><span class="panel-kicker">04 — CONTACT LOG</span><h2>Detection history</h2></div><span class="history-count"><b id="history-count">00</b> EVENTS</span></div>
+            <div class="history-table-wrap">
+              <table>
+                <thead><tr><th>TIME</th><th>BEARING</th><th>RANGE</th><th>STATUS</th></tr></thead>
+                <tbody id="history-body"><tr class="empty-row"><td colspan="4"><span class="empty-mark">⌖</span> No contacts registered <small>Targets inside the range gate will appear here</small></td></tr></tbody>
+              </table>
+            </div>
+            <div class="history-footer"><span><span class="pulse-icon"></span> TRACK MEMORY ACTIVE</span><span id="retained-count">0 RETAINED</span></div>
+          </article>
+        </section>
+      </main>
+      <footer class="app-footer"><span>EDUCATIONAL RADAR MONITOR <i>·</i> NOT FOR NAVIGATION OR SAFETY-CRITICAL USE</span><span>UNO <i>·</i> HC-SR04 <i>·</i> SG90</span></footer>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
